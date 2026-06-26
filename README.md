@@ -586,3 +586,20 @@ cd frontend && npm run build
 ## License
 
 MIT — Built for the AI Security Era
+Copyright (c) 2026 Yassine
+
+All Rights Reserved.
+
+This repository is publicly available for viewing and evaluation purposes only.
+
+You may NOT:
+- Copy this code.
+- Modify this code.
+- Redistribute this code.
+- Use this code in any commercial or non-commercial project.
+- Create derivative works.
+
+No rights are granted except the right to view the source code on GitHub.
+
+For licensing or commercial use, contact:
+27000467ahmed@gmail.com

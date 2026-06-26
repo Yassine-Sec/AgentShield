@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: agentshield
+      POSTGRES_PASSWORD: agentshield
+      POSTGRES_DB: agentshield
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agentshield -d agentshield"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+asyncpg://agentshield:agentshield@postgres:5432/agentshield
+      REDIS_URL: redis://redis:6379/0
+      AGENTSHIELD_USE_REDIS_RATE_LIMIT: "true"
+      JWT_SECRET_KEY: change-me-before-production
+      AGENTSHIELD_KMS_MASTER_KEY: change-me-before-production
+      ADMIN_EMAIL: admin@agentshield.com
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: ["celery", "-A", "app.celery_worker.celery_app", "worker", "--loglevel=info", "-P", "solo"]
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+asyncpg://agentshield:agentshield@postgres:5432/agentshield
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET_KEY: change-me-before-production
+      AGENTSHIELD_KMS_MASTER_KEY: change-me-before-production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      VITE_AGENTSHIELD_API_URL: http://localhost:8000
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+
+volumes:
+  postgres-data:

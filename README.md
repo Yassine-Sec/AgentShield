@@ -585,7 +585,6 @@ cd frontend && npm run build
 
 ## License
 
-MIT — Built for the AI Security Era
 Copyright (c) 2026 Yassine
 
 All Rights Reserved.
